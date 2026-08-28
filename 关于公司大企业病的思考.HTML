@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"></head><body>
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关于公司是否得了「大企业病」的思考</title>
+<style>
+  :root{
+    --ink:#161b2e;          /* 深墨蓝 主文字 */
+    --ink-2:#3a4159;        /* 次级文字 */
+    --ink-3:#6b7280;        /* 弱化文字 */
+    --line:#e6e8ef;         /* 分割线 */
+    --bg:#f6f7fb;           /* 页面背景 */
+    --paper:#ffffff;        /* 卡片底 */
+    --brand:#1f3a8a;        /* 信任深蓝 */
+    --brand-2:#2754d6;      /* 亮蓝 */
+    --warn:#d4380d;         /* 警示橙红 */
+    --warn-2:#e8590c;
+    --gold:#b8860b;         /* 金 暖提示 */
+    --teal:#0e7c66;
+    --red-team:#c0392b;     /* 红军 */
+    --blue-team:#1f6feb;    /* 蓝军 */
+    --shadow:0 1px 2px rgba(22,27,46,.04), 0 8px 24px rgba(22,27,46,.06);
+    --shadow-lg:0 4px 12px rgba(22,27,46,.06), 0 24px 60px rgba(22,27,46,.10);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.8;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num,.en{font-family:"Inter","Helvetica Neue",Arial,"PingFang SC",sans-serif;font-feature-settings:"tnum";}
+
+  /* ===== 顶部导航 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(180%) blur(12px);
+    background:rgba(255,255,255,.82);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1080px;margin:0 auto;padding:12px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.5px;}
+  .brand .dot{width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--warn),var(--gold));transform:rotate(45deg)}
+  .nav{display:flex;gap:6px;flex-wrap:wrap}
+  .nav a{
+    text-decoration:none;color:var(--ink-2);font-size:13px;
+    padding:6px 12px;border-radius:999px;transition:.2s;
+  }
+  .nav a:hover{background:var(--ink);color:#fff}
+  @media(max-width:760px){.nav{display:none}}
+
+  /* ===== Hero ===== */
+  .hero{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(212,56,13,.10), transparent 60%),
+      radial-gradient(900px 500px at 0% 0%, rgba(31,58,138,.12), transparent 55%),
+      linear-gradient(180deg,#10131f 0%, #1a2138 100%);
+    color:#fff;padding:88px 24px 96px;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:48px 48px;mask-image:linear-gradient(180deg,#000,transparent 80%);
+  }
+  .hero-inner{max-width:1080px;margin:0 auto;position:relative;z-index:2}
+  .hero .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:3px;color:#ffd9c4;
+    border:1px solid rgba(255,180,150,.35);padding:6px 14px;border-radius:999px;
+    text-transform:uppercase;
+  }
+  .hero h1{
+    font-size:clamp(30px,5vw,54px);line-height:1.25;margin:22px 0 14px;font-weight:800;
+    letter-spacing:.5px;
+  }
+  .hero h1 em{font-style:normal;color:#ff9a6b;font-weight:800}
+  .hero .sub{font-size:clamp(15px,2vw,19px);color:#c7cde0;max-width:720px;margin:0 0 8px}
+  .hero .meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:#aeb6d0}
+  .hero .meta span{display:inline-flex;align-items:center;gap:6px}
+  .hero .meta .sep{opacity:.4}
+
+  /* 关键数据胶囊 */
+  .stats{
+    max-width:1080px;margin:-56px auto 0;padding:0 24px;position:relative;z-index:5;
+  }
+  .stats-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+    background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow-lg);
+    padding:24px;
+  }
+  @media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+  .stat{padding:10px 6px}
+  .stat .k{font-size:30px;font-weight:800;color:var(--ink);line-height:1.1}
+  .stat .k small{font-size:14px;font-weight:600;color:var(--ink-2);margin-left:2px}
+  .stat .l{font-size:13px;color:var(--ink-3);margin-top:6px}
+  .stat .bar{height:4px;border-radius:4px;margin-top:10px;background:var(--line);overflow:hidden}
+  .stat .bar i{display:block;height:100%;border-radius:4px}
+  .stat:nth-child(1) .bar i{width:88%;background:linear-gradient(90deg,var(--brand-2),var(--brand))}
+  .stat:nth-child(2) .bar i{width:62%;background:linear-gradient(90deg,var(--warn-2),var(--warn))}
+  .stat:nth-child(3) .bar i{width:74%;background:linear-gradient(90deg,var(--gold),#e0a532)}
+  .stat:nth-child(4) .bar i{width:80%;background:linear-gradient(90deg,var(--teal),#16a34a)}
+
+  /* ===== 通用 section ===== */
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  section{padding:72px 0}
+  .sec-head{margin-bottom:36px}
+  .sec-head .tag{
+    display:inline-block;font-size:12px;letter-spacing:2px;color:var(--warn);
+    font-weight:700;text-transform:uppercase;margin-bottom:10px;
+  }
+  .sec-head h2{font-size:clamp(24px,3.4vw,34px);margin:0 0 10px;font-weight:800;letter-spacing:.5px}
+  .sec-head p{margin:0;color:var(--ink-2);max-width:760px;font-size:16px}
+
+  /* 背景判断区 */
+  .verdict{
+    display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:start;
+  }
+  @media(max-width:860px){.verdict{grid-template-columns:1fr}}
+  .lede{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;box-shadow:var(--shadow);font-size:16.5px;color:var(--ink-2);
+  }
+  .lede p{margin:0 0 14px}
+  .lede p:last-child{margin:0}
+  .pull{
+    border-left:4px solid var(--warn);background:#fff6f2;
+    padding:18px 22px;border-radius:0 12px 12px 0;margin-top:8px;color:var(--ink);
+    font-weight:600;
+  }
+  .diagnosis{
+    background:linear-gradient(160deg,#1a2138,#10131f);color:#fff;
+    border-radius:var(--radius);padding:30px 32px;box-shadow:var(--shadow-lg);
+    position:relative;overflow:hidden;
+  }
+  .diagnosis::before{
+    content:"诊断";position:absolute;right:-10px;top:-18px;font-size:120px;font-weight:900;
+    color:rgba(255,255,255,.05);letter-spacing:-4px;
+  }
+  .diagnosis h3{margin:0 0 14px;font-size:15px;color:#ffb59e;letter-spacing:2px;font-weight:700}
+  .diagnosis .line{font-size:19px;line-height:1.9;font-weight:500}
+  .diagnosis .line b{color:#ff9a6b;font-weight:700}
+  .diagnosis .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .diagnosis .chips span{
+    font-size:12.5px;padding:6px 12px;border-radius:999px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  }
+
+  /* ===== 症候卡片 ===== */
+  .symptoms{display:grid;grid-template-columns:1fr;gap:28px}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;transition:.25s;
+  }
+  .card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+  .card-head{
+    display:flex;align-items:center;gap:20px;padding:24px 28px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(90deg,#fbfcff,#f4f6fc);
+  }
+  .card-no{
+    flex:0 0 auto;width:54px;height:54px;border-radius:14px;
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;
+    background:linear-gradient(135deg,var(--warn),var(--warn-2));
+    box-shadow:0 6px 16px rgba(212,56,13,.32);
+  }
+  .card:nth-child(2) .card-no{background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 6px 16px rgba(31,58,138,.3)}
+  .card:nth-child(3) .card-no{background:linear-gradient(135deg,#b8860b,#daa520);box-shadow:0 6px 16px rgba(184,134,11,.3)}
+  .card:nth-child(4) .card-no{background:linear-gradient(135deg,var(--teal),#16a34a);box-shadow:0 6px 16px rgba(14,124,102,.3)}
+  .card-title h3{margin:0;font-size:21px;font-weight:800}
+  .card-title .desc{color:var(--ink-3);font-size:13.5px;margin-top:2px}
+  .card-body{padding:26px 28px 30px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:860px){.grid3{grid-template-columns:1fr}}
+  .blk{
+    border-radius:12px;padding:18px 18px 16px;background:#fafbfd;border:1px solid var(--line);
+  }
+  .blk.h{background:#fff6f2;border-color:#ffd9c8}
+  .blk.p{background:#f0f7f4;border-color:#cde9de}
+  .blk .cap{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+    letter-spacing:1px;padding:3px 10px;border-radius:999px;margin-bottom:10px;
+  }
+  .blk.s .cap{background:#eef1f8;color:var(--brand)}
+  .blk.h .cap{background:#ffe4d6;color:var(--warn)}
+  .blk.p .cap{background:#d8efe5;color:var(--teal)}
+  .blk h4{margin:0 0 8px;font-size:15px}
+  .blk p{margin:0;font-size:14.5px;color:var(--ink-2)}
+
+  /* 红蓝军对抗示意 */
+  .vs{
+    margin-top:20px;border:1px dashed var(--line);border-radius:14px;padding:20px;
+    background:linear-gradient(90deg,#fff5f3,#f3f7ff);
+  }
+  .vs-title{font-size:13px;color:var(--ink-3);margin-bottom:14px;text-align:center;letter-spacing:1px}
+  .vs-row{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+  @media(max-width:680px){.vs-row{grid-template-columns:1fr}}
+  .team{border-radius:12px;padding:16px 18px;color:#fff}
+  .team.red{background:linear-gradient(135deg,#c0392b,#e74c3c)}
+  .team.blue{background:linear-gradient(135deg,#1f6feb,#3b82f6)}
+  .team .t-name{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
+  .team .t-role{font-size:13px;opacity:.92;margin-top:6px}
+  .vs-mid{
+    align-self:center;font-weight:900;color:var(--ink-3);font-size:18px;
+    width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--line);
+    display:grid;place-items:center;box-shadow:var(--shadow);
+  }
+  @media(max-width:680px){.vs-mid{margin:2px auto}}
+
+  /* 成本结构示意 */
+  .cost-box{margin-top:20px}
+  .cost-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .cost-tabs span{font-size:12.5px;color:var(--ink-2);background:#f0f2f8;border-radius:999px;padding:5px 12px}
+  .cost-bar{display:flex;height:46px;border-radius:10px;overflow:hidden;border:1px solid var(--line);font-size:12px;color:#fff;font-weight:600}
+  .cost-bar i{display:flex;align-items:center;justify-content:center;padding:0 8px;white-space:nowrap}
+  .cb1{background:var(--brand);flex:0 0 45%}
+  .cb2{background:var(--gold);flex:0 0 3%}
+  .cb3{background:var(--warn);flex:0 0 52%}
+  .cost-legend{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3)}
+  .cost-legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+  .cost-note{margin-top:12px;font-size:12px;color:var(--ink-3);background:#fffbe6;border:1px dashed #f0d98c;padding:10px 14px;border-radius:10px}
+
+  /* 人才结构 */
+  .hire-box{margin-top:20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .hire-split{flex:1;min-width:240px}
+  .hire-row{display:flex;height:42px;border-radius:10px;overflow:hidden;border:1px solid var(--line);font-size:13px;color:#fff;font-weight:600}
+  .hire-row .h-tech{background:var(--brand-2);flex:0 0 37.5%;display:flex;align-items:center;justify-content:center}
+  .hire-row .h-biz{background:var(--teal);flex:0 0 62.5%;display:flex;align-items:center;justify-content:center}
+  .hire-legend{display:flex;gap:18px;margin-top:10px;font-size:12.5px;color:var(--ink-3)}
+
+  /* ===== 总结框架 ===== */
+  .summary{
+    background:linear-gradient(160deg,#fff,#f6f8ff);
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:36px;box-shadow:var(--shadow);
+  }
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+  @media(max-width:860px){.pillars{grid-template-columns:1fr}}
+  .pillar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+  .pillar .ic{
+    width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+    font-weight:800;color:#fff;margin-bottom:12px;font-size:18px;
+  }
+  .pillar:nth-child(1) .ic{background:linear-gradient(135deg,var(--warn),var(--warn-2))}
+  .pillar:nth-child(2) .ic{background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+  .pillar:nth-child(3) .ic{background:linear-gradient(135deg,var(--gold),#daa520)}
+  .pillar h4{margin:0 0 8px;font-size:17px}
+  .pillar p{margin:0;font-size:14.5px;color:var(--ink-2)}
+  .closing{
+    margin-top:30px;padding:22px 26px;border-radius:14px;
+    background:linear-gradient(135deg,#161b2e,#1f3a8a);color:#fff;
+    font-size:16px;line-height:1.9;
+  }
+  .closing b{color:#ff9a6b}
+
+  /* 页脚 */
+  footer{
+    border-top:1px solid var(--line);background:#fff;padding:28px 24px;
+    text-align:center;color:var(--ink-3);font-size:13px;
+  }
+  footer .row{max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  /* 滚动淡入 */
+  .reveal{opacity:0;transform:translateY(18px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media print{
+    .topbar,.nav{display:none}
+    .hero{padding:40px 24px}
+    body{background:#fff}
+    .card:hover,.reveal{transform:none;opacity:1}
+    section{padding:32px 0}
+  }
+</style>
+
+
+
+<!-- ===== 顶部导航 ===== -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span> 明心 · 内部思考</div>
+    <nav class="nav">
+      <a href="#bg" style="">背景判断</a>
+      <a href="#s1" style="">症候一</a>
+      <a href="#s2" style="">症候二</a>
+      <a href="#s3" style="">症候三</a>
+      <a href="#s4" style="">症候四</a>
+      <a href="#end" style="">行动框架</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Internal Memo · 组织效能 · 成本治理</span>
+    <h1>关于公司是否得了<em>「大企业病」</em>的思考</h1>
+    <p class="sub">高速增长背后的一道成本与效率之问——当费用支出全面超出行业均值，利润正被悄然蚕食，我们需要把这本账算清楚。</p>
+    <div class="meta">
+      <span>📅 2026 年 8 月</span><span class="sep">|</span>
+      <span>🏢 战略与组织复盘</span><span class="sep">|</span>
+      <span>✍️ 内部呈阅</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 关键数据 ===== -->
+<div class="stats reveal in">
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="k num"><small><font color="#161b2e"><span style="font-size: 30px;">3500</span></font>万元</small></div>
+      <div class="l">1-7月固定成本支出</div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="stat">
+      <div class="k num">5<small>地</small></div>
+      <div class="l">本年度新增业务据点</div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="stat">
+      <div class="k num">40<small>人</small></div>
+      <div class="l">年内新增人员（技术 15 / 业务 25）</div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="stat">
+      <div class="k num">≈1000<small>万元</small></div>
+      <div class="l">全年新增人力成本</div>
+      <div class="bar"><i></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 背景与核心判断 ===== -->
+<section id="bg">
+  <div class="wrap">
+    <div class="sec-head reveal in">
+      <span class="tag">Background · 背景与判断</span>
+      <h2>繁荣之下，账必须先算清</h2>
+      <p>过去两年公司发展迅猛，资本与业务双双向好；但成本支出同样水涨船高，且鲜受节制。若这本账算不清，便极易顾此失彼。</p>
+    </div>
+
+    <div class="verdict">
+      <div class="lede reveal in">
+        <p>公司这两年的发展速度很快，去年在资本市场完成 B1、B2 轮共 <b>四个亿</b> 的融资，业务呈现极好的景象。</p>
+        <p>但成本支出随之水涨船高——<b>各项费用支出很少受到管理节制，各项支出比例已完全超出行业平均水平</b>，利润正被费用悄然蚕食。</p>
+        <div class="pull">⚠ 这个方面的账我们如果算不清，就很容易顾此失彼。</div>
+      </div>
+
+      <div class="diagnosis reveal in">
+        <h3>初 步 诊 断</h3>
+        <div class="line">
+          公司正呈现出典型的<b>「大企业病」早期征兆</b>——<br>
+          扩张快于论证 · 支出快于管控 · 用人快于衡量。
+        </div>
+        <div class="chips">
+          <span>决策论证不足</span>
+          <span>费用占比畸高</span>
+          <span>人力价值缺衡量</span>
+          <span>高阶考核偏移</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 四大症候 ===== -->
+<section style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal in">
+      <span class="tag">Diagnosis · 四大症候</span>
+      <h2>问题集中在四个方面</h2>
+      <p>按「现状 → 诘问 → 处方」结构展开，每一条对应可落地的改进方向。</p>
+    </div>
+
+    <div class="symptoms">
+
+      <!-- 症候一 -->
+      <article class="card reveal in" id="s1">
+        <div class="card-head">
+          <div class="card-no num">01</div>
+          <div class="card-title">
+            <h3>扩张迅猛，商业论证缺位</h3>
+            <div class="desc">新设据点与研发中心，皆需持续的固定 + 浮动成本投入</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid3">
+            <div class="blk s">
+              <span class="cap">现状</span>
+              <h4>一年连开五地</h4>
+              <p>本年度相继开设 <b>武汉、广州、香港、长沙</b> 业务，并启动 <b>上海研发中心</b> 建设，均为持续性的固定成本与浮动成本投入。</p>
+            </div>
+            <div class="blk h">
+              <span class="cap">诘问</span>
+              <h4>决策本身是否需要论证？</h4>
+              <p>这些业务开设的充分性如何？CEO 的决策是否同样需要被论证？「先开再说」的惯性，可能让成本在论证缺位中悄然累积。</p>
+            </div>
+            <div class="blk p">
+              <span class="cap">处方</span>
+              <h4>引入「红蓝军」机制</h4>
+              <p>借鉴华为红蓝军思想：一个决策须经多种模型检验方能趋近正确。进入新市场前，团队分饰红蓝两军，以对抗式检验确保决策的全面与稳健。</p>
+            </div>
+          </div>
+
+          <div class="vs">
+            <div class="vs-title">红 蓝 军 · 对 抗 式 决 策 检 验 示 意</div>
+            <div class="vs-row">
+              <div class="team red">
+                <div class="t-name">🔴 红军</div>
+                <div class="t-role">负责论证方案的<b>可行性</b>，从机会、资源、节奏上推动立项。</div>
+              </div>
+              <div class="vs-mid num">VS</div>
+              <div class="team blue">
+                <div class="t-name">🔵 蓝军</div>
+                <div class="t-role">专门寻找<b>潜在风险与漏洞</b>，挑战假设、压力测试，逼出更稳健的方案。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 症候二 -->
+      <article class="card reveal in" id="s2">
+        <div class="card-head">
+          <div class="card-no num">02</div>
+          <div class="card-title">
+            <h3>费用失控，投入产出失衡</h3>
+            <div class="desc">全年开销巨大，项目级缺乏预算—过程—复盘的闭环</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid3">
+            <div class="blk s">
+              <span class="cap">现状</span>
+              <h4>总体费用占比极高</h4>
+              <p>全年费用开销巨大，公司总体费用占比极高。在具体项目上，成本费用<b>缺乏总体管控</b>——没有专项预算报备、没有过程管控、也没有事后总结与统整。</p>
+            </div>
+            <div class="blk h">
+              <span class="cap">诘问</span>
+              <h4>若是「寒冬」，何以应对？</h4>
+              <p>借用任正非的话来演绎：下一年若就是明心的寒冬，我们怎么应对？差旅与业务招待费带来的<b>直接 / 间接收入增长贡献</b>究竟如何体现？</p>
+            </div>
+            <div class="blk p">
+              <span class="cap">处方</span>
+              <h4>以投入产出比重审费用</h4>
+              <p>从 ROI 重新审视费用合理性，厘清<b>必要的增长投资</b>与<b>可优化的冗余支出</b>；建立项目级「预算 → 过程 → 复盘」闭环。这是下一阶段需共同讨论的主题。</p>
+            </div>
+          </div>
+
+          <div class="cost-box">
+            <div class="cost-tabs">
+              <span>📎 附表：公司 1–7 月成本结构</span>
+              <span>固定成本</span><span>半固定成本</span><span>可变成本</span><span>各板块占比</span>
+            </div>
+            <div class="cost-bar">
+              <i class="cb1">固定成本 45%</i>
+              <i class="cb2">半固定成本 3%</i>
+              <i class="cb3">可变成本 52%</i>
+            </div>
+            <div class="cost-legend">
+              <span><b style="background:var(--brand)"></b>固定成本（场地 / 研发中心等）</span>
+              <span><b style="background:var(--gold)"></b>半固定成本（人力基本盘等）</span>
+              <span><b style="background:var(--warn)"></b>可变成本（差旅 / 招待等）</span>
+            </div>
+            <div class="cost-note">注：上图为结构示意，具体比例请以财务附表实际数据填充校准。</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 症候三 -->
+      <article class="card reveal in" id="s3">
+        <div class="card-head">
+          <div class="card-no num">03</div>
+          <div class="card-title">
+            <h3>人力膨胀，价值衡量缺失</h3>
+            <div class="desc">增人本为创造价值，所创价值同样需要被评估</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid3">
+            <div class="blk s">
+              <span class="cap">现状</span>
+              <h4>年内新增 40 人</h4>
+              <p>今年截至目前进人 <b>40 人</b>，集中在技术侧（<b>15 人</b>）与业务侧（<b>25 人</b>），全年人力成本新增近 <b>1000 万</b>。</p>
+            </div>
+            <div class="blk h">
+              <span class="cap">诘问</span>
+              <h4>价值创造如何被衡量？</h4>
+              <p>人的增加本身是为创造价值的，那么<b>创造的价值也要被评估</b>——无论短周期还是大周期，新进人员都须接受价值衡量。</p>
+            </div>
+            <div class="blk p">
+              <span class="cap">处方</span>
+              <h4>用人部门须对人负责</h4>
+              <p>覆盖入职产出、目标达成、对团队整体效率的提升；定期复盘反馈，确保每一份人力投入都能转化为<b>可量化的「业务成果」</b>。</p>
+            </div>
+          </div>
+
+          <div class="hire-box">
+            <div class="hire-split">
+              <div class="hire-row">
+                <div class="h-tech">技术 15 人 · 37.5%</div>
+                <div class="h-biz">业务 25 人 · 62.5%</div>
+              </div>
+              <div class="hire-legend">
+                <span><b style="background:var(--brand-2);display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle"></b>技术侧 15 人</span>
+                <span><b style="background:var(--teal);display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle"></b>业务侧 25 人</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 症候四 -->
+      <article class="card reveal in" id="s4">
+        <div class="card-head">
+          <div class="card-no num">04</div>
+          <div class="card-title">
+            <h3>高阶引进，考核导向偏差</h3>
+            <div class="desc">从「过程指标」转向「结果导向」</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid3">
+            <div class="blk s">
+              <span class="cap">现状</span>
+              <h4>高阶人才加速进场</h4>
+              <p>今年引进更多高阶优秀人才，看似皆为管理所必需，每块业务紧接着便要人——<b>看似顺理成章</b>。</p>
+            </div>
+            <div class="blk h">
+              <span class="cap">诘问</span>
+              <h4>高阶人才是否带来高阶成果？</h4>
+              <p>高阶人才的价值往往<b>不直接体现于短期产出</b>，这方面毋庸置疑，但企业引进10倍级的高级人才是否能带来10倍级的成果？</p>
+            </div>
+            <div class="blk p">
+              <span class="cap">处方</span>
+              <h4>转向「结果导向」</h4>
+              <p>评估方式须从「过程指标」转向<b>「结果导向」</b>——以战略落地、组织能力沉淀、关键问题闭环与长期增长作为衡量标尺。</p>
+            </div>
+          </div>
+
+          <div class="cost-box">
+            <div class="vs-title" style="text-align:left;color:var(--ink-2)">考 核 导 向 · 转 变 路 径</div>
+            <div class="hire-row" style="height:auto;border-radius:12px;overflow:hidden">
+              <div style="flex:1;background:#eef1f8;color:var(--brand);padding:16px 20px;font-weight:700;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:12px;letter-spacing:1px;opacity:.7">FROM · 过程指标</span>
+                <span>动作 / 整合/ 出勤 / 效率提升</span>
+              </div>
+              <div style="display:grid;place-items:center;background:#fff;padding:0 18px;font-weight:900;color:var(--ink-3)">→</div>
+              <div style="flex:1;background:#d8efe5;color:var(--teal);padding:16px 20px;font-weight:700;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:12px;letter-spacing:1px;opacity:.75">TO · 结果导向</span>
+                <span>战略推动 · 团队提升 · 问题闭环 · 长期增长</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== 行动框架 ===== -->
+<section id="end" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal in">
+      <span class="tag">Action · 收敛建议</span>
+      <h2>三条主线，把账算清</h2>
+      <p>四个症候可收敛为三条治理主线——决策有论证、费用有闭环、人才有衡量。</p>
+    </div>
+
+    <div class="summary reveal in">
+      <div class="pillars">
+        <div class="pillar">
+          <div class="ic num">①</div>
+          <h4>决策机制</h4>
+          <p>重大投入须经<b>红蓝军对抗式论证</b>，杜绝「先开再说」；新市场、新据点的开设由模型检验而非惯性驱动。</p>
+        </div>
+        <div class="pillar">
+          <div class="ic num">②</div>
+          <h4>费用治理</h4>
+          <p>以<b>投入产出比</b>重审每一类支出，建立项目级「<b>预算 → 过程 → 复盘</b>」闭环，区分增长投资与冗余支出。</p>
+        </div>
+        <div class="pillar">
+          <div class="ic num">③</div>
+          <h4>人才评估</h4>
+          <p>人员<b>周期性价值衡量</b>，用人部门对人负责，对于引进人才所带来的业务变化要有周期性报告；高阶人才考核则面向<b>结果导向</b>。</p>
+        </div>
+      </div>
+
+      <div class="closing">
+        💡 算清这本账，方能在繁荣中保持清醒，在可能的寒冬里从容应对。<b>把扩张的速度，交给论证；把支出的尺度，交给产出；把用人的分量，交给价值。</b>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="row">
+    <span>明心 · 关于公司是否得了「大企业病」的思考</span>
+    <span>内部呈阅 · 2026.08</span>
+  </div>
+</footer>
+
+<script>
+  // 滚动淡入
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // 顶部导航锚点高亮（轻量）
+  const links = document.querySelectorAll('.nav a');
+  const secs = [...document.querySelectorAll('section[id], article[id]')];
+  window.addEventListener('scroll', ()=>{
+    let y = window.scrollY + 120;
+    let cur = '';
+    secs.forEach(s=>{ if(s.offsetTop <= y) cur = s.id; });
+    links.forEach(a=>{
+      a.style.background = a.getAttribute('href') === '#'+cur ? 'var(--ink)' : '';
+      a.style.color = a.getAttribute('href') === '#'+cur ? '#fff' : '';
+    });
+  }, {passive:true});
+</script>
+
+
+</body></html>
